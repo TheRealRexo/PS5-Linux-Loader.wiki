@@ -8,3 +8,4 @@
 - [[Building from Source]]
 - [[Troubleshooting]]
 - [[FAQ]]
+- [Credits](Credits)

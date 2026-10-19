@@ -1,0 +1,31 @@
+# WebUI and FTP
+
+While the payload runs it starts two services on the PS5's network address:
+
+| Service | Address | Purpose |
+| --- | --- | --- |
+| WebUI | `http://$PS5IP:8080` | Inspect/label boot files, pick image + target, upload/delete files |
+| FTP | `ftp://$PS5IP:21` | Anonymous; rooted at the upload dir for very large `*.img` files |
+
+## WebUI
+
+The page auto-boots with the detected defaults after about **2 minutes** if you do nothing. From it you can:
+
+- see the auto-detected `bzImage`, `initrd.img`, `cmdline.txt` across the search paths;
+- choose the **OS image** and the **boot / install target**;
+- set the **install size** (GB, `0` = full);
+- **list / upload / delete** files in the boot directory;
+- edit **search paths** and **filename overrides** (one `key=value` per line).
+
+## FTP
+
+FTP is handy for pushing a multi-GB `.img` without the WebUI's HTTP upload size limits:
+
+```bash
+# anonymous login, empty password
+ftp $PS5IP
+# or
+curl -T ps5-arch.img ftp://$PS5IP/
+```
+
+Files land in the same upload directory the WebUI lists.

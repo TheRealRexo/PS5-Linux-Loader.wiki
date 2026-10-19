@@ -49,3 +49,18 @@ From the booted system:
 findmnt /            # should show the loop device / image root
 lsblk                # nvme0n1p1 is the data partition holding the .img
 ```
+
+
+## USB-free boot (no USB at all)
+
+Once the OS is on the M.2, the only thing still needing a USB was the boot
+files (`bzImage`, `initrd.img`, `cmdline.txt`, `vram.txt`). You can move those
+onto the M.2 too:
+
+1. Download `ps5-<distro>-boot.tar.gz` from the release (or extract them from
+   an OS image's boot partition).
+2. Upload them to `/mnt/ext1/` via the WebUI file manager or FTP (port 21).
+3. Upload your `.img` to `/mnt/ext1/` the same way (or run `ps5-osinstall`).
+
+The payload adds `/mnt/ext1` to its search paths and tries to mount the M.2
+automatically at startup, so the console boots with no USB attached.

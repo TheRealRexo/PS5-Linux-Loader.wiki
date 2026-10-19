@@ -22,3 +22,8 @@ A fork of [ps5-linux/ps5-linux-loader](https://github.com/ps5-linux/ps5-linux-lo
 - [[Building from Source]]
 - [[Troubleshooting]]
 - [[FAQ]]
+
+
+## USB-free boot
+
+Boot files and the `.img` can both live on the internal M.2 (`/mnt/ext1`); no USB required. See M.2-Install.

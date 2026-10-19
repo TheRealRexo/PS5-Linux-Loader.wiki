@@ -29,3 +29,11 @@ curl -T ps5-arch.img ftp://$PS5IP/
 ```
 
 Files land in the same upload directory the WebUI lists.
+
+
+## Hardware / driver support
+
+The WebUI shows a **Hardware / driver support** table listing the PS5's components
+(GPU, CPU, WiFi, Bluetooth, Ethernet, audio, NVMe, USB) with their chipset name,
+kernel driver, and support status. It also reports whether the PS5 WiFi firmware
+(`lib/nxp/pcieuartiw620_combo_v1.bin`) has been dumped onto the boot directory.

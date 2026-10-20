@@ -37,3 +37,11 @@ The WebUI shows a **Hardware / driver support** table listing the PS5's componen
 (GPU, CPU, WiFi, Bluetooth, Ethernet, audio, NVMe, USB) with their chipset name,
 kernel driver, and support status. It also reports whether the PS5 WiFi firmware
 (`lib/nxp/pcieuartiw620_combo_v1.bin`) has been dumped onto the boot directory.
+
+
+## Boot label handling
+
+The payload reads the ext4 volume label from the selected `.img` and rewrites
+`root=LABEL=...` in the cmdline automatically, so the loop-mount matches the
+image even if `cmdline.txt` is stale. The initramfs also re-scans the NVMe
+GPT (BLKRRPART) so the hidden PS5 partitions appear before mounting.

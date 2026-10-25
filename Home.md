@@ -1,5 +1,9 @@
 # PS5-Linux-Loader
 
+## USB-less boot
+
+The payload downloads the OS image directly from the R2 mirror (in-payload "Download here"), derives `cmdline.txt` (root label) and `vram.txt` from the selected `.img`, and the patched initrd loop-mounts the `.img` from the M.2. No USB stick is required: the PS5 kernel ships the NVMe driver and shifted-GPT support, and `ps5-osinstall` (baked into every wrapped image) handles installation.
+
 A fork of [ps5-linux/ps5-linux-loader](https://github.com/ps5-linux/ps5-linux-loader) that boots Linux on **rest-mode resume** by defeating the PS5 hypervisor. This fork supports firmware **13.00 / 13.20 / 13.60** and adds a built-in **WebUI + anonymous FTP server** plus **internal-M.2 `.img` install tools**.
 
 - Repository: https://github.com/TheRealRexo/PS5-Linux-Loader

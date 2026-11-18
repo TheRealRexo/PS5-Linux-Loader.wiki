@@ -12,6 +12,15 @@ This fork is based on the 13.60 Fix (#46) merge and re-adds the multi-firmware 1
 
 ## Firmware
 
+| Model | Supported firmwares | M.2 |
+|-------|---------------------|-----|
+| PS5 Phat & Slim | 3.00–7.61 · 11.60 · 12.xx · 13.00, 13.20, 13.40, 13.42, 13.60 | Yes (except 3.xx; 11.60 untested) |
+| PS5 Pro | 13.60 | Yes |
+
+Support for 1.xx / 2.xx may come later. You cannot downgrade firmware.
+
+### 13.xx status
+
 | Firmware | Status | Notes |
 |---|---|---|
 | 13.60 | ✅ Tested | Developed and verified on hardware (PS5 Phat & Slim). |
@@ -20,7 +29,9 @@ This fork is based on the 13.60 Fix (#46) merge and re-adds the multi-firmware 1
 | 13.20 | ⚠️ Untested | Offsets + 13xx shellcode restored from upstream. |
 | 13.00 | ⚠️ Untested | Offsets + 13xx shellcode restored from upstream. |
 
-Any other firmware is refused by the payload for the 13.xx exploit path. Older firmwares (4.xx–11.xx) may boot Linux through separate upstream exploit paths but do not support this fork's features (M.2, WebUI, in-payload downloads).
+Any other firmware is refused by the payload for the 13.xx exploit path.
+
+**Only 13.xx firmwares support this fork's features:** M.2 install tools, USB-less boot, in-payload "Download here", and the WebUI/FTP server. Older firmwares (3.00–7.61, 11.60, 12.xx) can still boot Linux through separate upstream exploit paths, but without these features.
 
 ## What's new in this fork
 

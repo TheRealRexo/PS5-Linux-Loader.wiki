@@ -1,6 +1,6 @@
 # FAQ
 
-- **Which firmwares work?** 13.00, 13.20, 13.40, 13.42, and 13.60 are supported by this fork's exploit path. 13.60 is tested; the others are restored from upstream and untested on this fork's features.
+- **Which firmwares work?** The payload accepts 3.00–7.61, 11.60, 12.xx, and 13.00/13.20/13.40/13.42/13.60 (Phat/Slim); 13.60 (Pro). Only 13.xx firmwares support this fork's features (M.2 install, USB-less boot, in-payload downloads, WebUI/FTP). 13.60 is tested on hardware; the other 13.xx firmwares are restored from upstream and untested on this fork's features.
 - **Will >= 14.00 firmwares be supported?** Not by this payload.
 - **Can I dual-boot Linux and the PS5 OS?** Not simultaneously — this is a soft-mod; re-run the exploit to boot Linux.
 - **Can I keep using my PS5 normally?** Yes. The exploit is in-memory and does not modify the PS5 OS.

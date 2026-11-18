@@ -1,35 +1,77 @@
-# Proxmox VE Install
+# Proxmox VE — Post-Boot Setup
 
-## 1. Configure the PS5
+Boot into Proxmox via [[Installation]] first, then follow these distro-specific tips.
 
-- `Settings` → `System` → `Power Saving` → `Features Available in Rest Mode` → **Supply Power to USB Ports = Always**
-- `Settings` → `HDMI` → **Enable HDMI Device Link = off**
-- Recommended: disable automatic updates and automatic error reporting.
+## Boot options (WebUI)
 
-## 2. Get the Proxmox VE OS image
+When you send the payload from the WebUI, configure:
 
-The payload's "Download here" button fetches the Proxmox VE image (parts if >2 GB), concatenates them, and decompresses XZ in-payload to produce the raw `.img` bootable image.
+- **Install target** — `usb` for USB boot (default), or `m2` if you've already installed to M.2 via [[M.2 Install]]
+- **Install size** — set to `0` to use the image's natural size; otherwise specify GiB
+- **VRAM** — set to `0` for auto-detection from the image; override if needed
 
-Alternatively, download `ps5-proxmox-os.img.xz` from the release assets, or let the payload fetch it from `images.json`.
+See [[WebUI-and-FTP]] for details.
 
-## 3. Plug the USB into the PS5
+## First-boot notes
 
-Supported boot ports: front bottom **Type-C** and rear **Type-A**. The front top Type-A is USB 2.0 (slower).
+Proxmox VE is a Debian-based virtualisation platform. The root partition label is `pve` — the initrd derives `root=LABEL=pve` automatically. On first boot you'll see the Proxmox login prompt at the console.
 
-## 4. Send the payload
+To access the web GUI after boot, find the PS5's IP address (`ip addr` or check the WebUI status page) and open `https://<PS5-IP>:8006` in a browser. Accept the self-signed certificate warning.
 
-Run your **13.00 / 13.20 / 13.40 / 13.42 / 13.60** kernel exploit to reach a payload loader, then:
+Default credentials: **root** / password set during initial setup.
+
+## Hardware
+
+| Component | Driver | Notes |
+|-----------|--------|-------|
+| GPU (Phat/Slim) | `amdgpu` | RDNA 2, VRS supported |
+| GPU (Pro) | `amdgpu` | RDNA 3 |
+| WiFi / BT | Firmware loaded from `linux-firmware` | May not be needed for server workloads |
+| NVMe (M.2) | `nvme` | Kernel driver; shifted-GPT handled by `ps5-osinstall` |
+| Ethernet | `sge` (custom) | Works out of the box |
+| USB | xhci/hcd | Full support |
+
+### WiFi / Bluetooth firmware
 
 ```bash
-socat -t 99999999 - TCP:$PS5IP:9021 < ps5-linux-loader.elf
+apt update && apt install firmware-linux-nonfree firmware-misc-nonfree -y
+# Reload modules if needed
+modprobe -r brcmfmac && modprobe brcmfmac
 ```
 
-If successful the console enters **rest mode**. Wait for the orange LED to stop blinking and stay static, then press power to boot Linux. On success the **LED turns white**.
+## VRAM tuning
 
-If it boots back into the PS5 OS you pressed the button too early or rest-mode features are not enabled. If it freezes instead of entering rest mode, disable any incompatible HEN/kstuff.
+To change VRAM reservation:
 
-## Next
+```bash
+# On the USB stick's boot partition (vfat/exFAT):
+echo "1536" | sudo tee /boot/vram.txt
+```
 
-- Optionally set up a WebUI-driven flow: [[WebUI and FTP]].
-- Optionally install the OS to the internal M.2: [[M.2 Install]].
-- For USB-less boot (OS on internal M.2): continue to [[USB-less boot]].
+Or set it in the WebUI before sending the payload — pass `0` for auto-detect.
+
+## Useful commands
+
+```bash
+# Check cluster/node status
+pveversion -v
+
+# View available resources
+lscpu | grep -E "CPU\(s\)|Thread|Core|Socket"
+nproc
+
+# Check storage devices
+lsblk
+pveceph status   # if Ceph is deployed
+
+# Network configuration
+ip addr
+cat /etc/network/interfaces
+```
+
+## Known issues
+
+- **Headless operation**: Proxmox runs best headless. Use the web GUI or SSH rather than a local console.
+- **GPU passthrough**: Requires IOMMU enabled in BIOS and careful VM configuration. See [Proxmox GPU passthrough guide](https://pve.proxmox.com/wiki/Pci Passthrough).
+- **Memory overhead**: Proxmox itself uses ~500 MB–1 GB RAM. Factor this in when choosing VM sizes.
+- **Performance**: Run `stress-ng --cpu $(nproc)` to verify all 16 threads are active.

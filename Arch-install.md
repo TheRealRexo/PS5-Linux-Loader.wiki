@@ -1,35 +1,66 @@
-# Arch Linux Install
+# Arch Linux — Post-Boot Setup
 
-## 1. Configure the PS5
+Boot into Arch via [[Installation]] first, then follow these distro-specific tips.
 
-- `Settings` → `System` → `Power Saving` → `Features Available in Rest Mode` → **Supply Power to USB Ports = Always**
-- `Settings` → `HDMI` → **Enable HDMI Device Link = off**
-- Recommended: disable automatic updates and automatic error reporting.
+## Boot options (WebUI)
 
-## 2. Get the Arch Linux OS image
+When you send the payload from the WebUI, configure:
 
-The payload's "Download here" button fetches the Arch Linux image (parts if >2 GB), concatenates them, and decompresses XZ in-payload to produce the raw `.img` bootable image.
+- **Install target** — `usb` for USB boot (default), or `m2` if you've already installed to M.2 via [[M.2 Install]]
+- **Install size** — set to `0` to use the image's natural size; otherwise specify GiB
+- **VRAM** — set to `0` for auto-detection from the image; override if needed
 
-Alternatively, download `ps5-arch-os.img.xz` from the release assets, or let the payload fetch it from `images.json`.
+See [[WebUI-and-FTP]] for details.
 
-## 3. Plug the USB into the PS5
+## First-boot notes
 
-Supported boot ports: front bottom **Type-C** and rear **Type-A**. The front top Type-A is USB 2.0 (slower).
+Arch uses systemd. If the system hangs at boot, add `quiet splash` to the kernel cmdline in the WebUI. The root partition label is `ARCH` — the initrd derives `root=LABEL=ARCH` automatically.
 
-## 4. Send the payload
-
-Run your **13.00 / 13.20 / 13.40 / 13.42 / 13.60** kernel exploit to reach a payload loader, then:
+## Useful packages
 
 ```bash
-socat -t 99999999 - TCP:$PS5IP:9021 < ps5-linux-loader.elf
+sudo pacman -Syu                          # update everything
+sudo pacman -S neovim htop git curl       # essentials
+sudo pacman -S xf86-video-amdgpu          # GPU drivers (Phat/Slim/Pro)
+sudo pacman -S linux-firmware             # firmware blobs (WiFi/BT, audio)
 ```
 
-If successful the console enters **rest mode**. Wait for the orange LED to stop blinking and stay static, then press power to boot Linux. On success the **LED turns white**.
+## Hardware
 
-If it boots back into the PS5 OS you pressed the button too early or rest-mode features are not enabled. If it freezes instead of entering rest mode, disable any incompatible HEN/kstuff.
+| Component | Driver | Notes |
+|-----------|--------|-------|
+| GPU (Phat/Slim) | `amdgpu` | RDNA 2, VRS supported |
+| GPU (Pro) | `amdgpu` | RDNA 3, requires newer kernel |
+| WiFi / BT | Firmware loaded from `linux-firmware` | See below |
+| NVMe (M.2) | `nvme` | Kernel driver; shifted-GPT handled by `ps5-osinstall` |
+| Ethernet | `sge` (custom) | Works out of the box |
+| USB | xhci/hcd | Full support |
 
-## Next
+### WiFi / Bluetooth firmware
 
-- Optionally set up a WebUI-driven flow: [[WebUI and FTP]].
-- Optionally install the OS to the internal M.2: [[M.2 Install]].
-- For USB-less boot (OS on internal M.2): continue to [[USB-less boot]].
+The PS5's WiFi chip needs proprietary firmware blobs. Install them after boot:
+
+```bash
+sudo pacman -S brcmfmac-firmware   # for compatible chips
+# Or copy blobs manually:
+sudo cp /usr/lib/firmware/brcm/* /lib/firmware/
+```
+
+If your distro doesn't ship the right firmware, see the [Linux on PS5 wiki](https://github.com/PS5Linux/linux-on-ps5) for firmware download instructions.
+
+## VRAM tuning
+
+Some images reserve less VRAM than the console has available. To change it:
+
+```bash
+# Edit vram.txt on the USB boot partition (or create one)
+echo "1536" | sudo tee /mnt/usb*/vram.txt   # MiB to reserve for the GPU
+```
+
+Or set it in the WebUI before sending the payload — pass `0` for auto-detect.
+
+## Known issues
+
+- **Steam Deck mode**: Bazzite Deck images have a built-in Steam Deck UI. Standard Arch does not — install Gamescope + Steam if desired.
+- **Sleep/wake**: After going to rest mode, wake normally via the power button. The exploit is re-run each time.
+- **Performance**: Run `stress-ng --cpu $(nproc)` to verify all 16 threads are active. Some firmwares throttle AP cores incorrectly.

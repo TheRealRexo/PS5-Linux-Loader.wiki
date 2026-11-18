@@ -16,6 +16,7 @@
 - [[Ubuntu2604-install]]
 - [[Arch-install]]
 - [[CachyOS-install]]
+- [[Fedora-install]]
 - [[Proxmox-install]]
 - [[Bazzite-install]]
 - [[Bazzite-deck-install]]

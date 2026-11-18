@@ -1,35 +1,69 @@
-# Ubuntu 26.04 Install
+# Ubuntu 26.04 — Post-Boot Setup
 
-## 1. Configure the PS5
+Boot into Ubuntu via [[Installation]] first, then follow these distro-specific tips.
 
-- `Settings` → `System` → `Power Saving` → `Features Available in Rest Mode` → **Supply Power to USB Ports = Always**
-- `Settings` → `HDMI` → **Enable HDMI Device Link = off**
-- Recommended: disable automatic updates and automatic error reporting.
+## Boot options (WebUI)
 
-## 2. Get the Ubuntu 26.04 OS image
+When you send the payload from the WebUI, configure:
 
-The payload's "Download here" button fetches the Ubuntu 26.04 image (parts if >2 GB), concatenates them, and decompresses XZ in-payload to produce the raw `.img` bootable image.
+- **Install target** — `usb` for USB boot (default), or `m2` if you've already installed to M.2 via [[M.2 Install]]
+- **Install size** — set to `0` to use the image's natural size; otherwise specify GiB
+- **VRAM** — set to `0` for auto-detection from the image; override if needed
 
-Alternatively, download `ps5-ubuntu2604-os.img.xz` from the release assets, or let the payload fetch it from `images.json`.
+See [[WebUI-and-FTP]] for details.
 
-## 3. Plug the USB into the PS5
+## First-boot notes
 
-Supported boot ports: front bottom **Type-C** and rear **Type-A**. The front top Type-A is USB 2.0 (slower).
+Ubuntu uses GNOME by default and systemd. The root partition label is `ubuntu` — the initrd derives `root=LABEL=ubuntu` automatically. First boot may trigger ubuntu-initial-setup (network connection, user creation). This runs inside the `.img` so changes persist across boots.
 
-## 4. Send the payload
-
-Run your **13.00 / 13.20 / 13.40 / 13.42 / 13.60** kernel exploit to reach a payload loader, then:
+## Useful packages
 
 ```bash
-socat -t 99999999 - TCP:$PS5IP:9021 < ps5-linux-loader.elf
+sudo apt update && sudo apt upgrade -y        # update everything
+sudo apt install neovim htop git curl wget    # essentials
+sudo apt install firmware-linux-nonfree       # closed-source firmware (required for WiFi/BT)
+sudo apt install firmware-misc-nonfree        # additional firmware blobs
 ```
 
-If successful the console enters **rest mode**. Wait for the orange LED to stop blinking and stay static, then press power to boot Linux. On success the **LED turns white**.
+## Hardware
 
-If it boots back into the PS5 OS you pressed the button too early or rest-mode features are not enabled. If it freezes instead of entering rest mode, disable any incompatible HEN/kstuff.
+| Component | Driver | Notes |
+|-----------|--------|-------|
+| GPU (Phat/Slim) | `amdgpu` | RDNA 2, VRS supported |
+| GPU (Pro) | `amdgpu` | RDNA 3, requires newer kernel |
+| WiFi / BT | `brcmfmac` + firmware | Requires non-free firmware package |
+| NVMe (M.2) | `nvme` | Kernel driver; shifted-GPT handled by `ps5-osinstall` |
+| Ethernet | `sge` (custom) | Works out of the box |
+| USB | xhci/hcd | Full support |
+| Audio | `snd-hda-intel` | HDMI/DisplayPort audio |
 
-## Next
+### WiFi / Bluetooth firmware
 
-- Optionally set up a WebUI-driven flow: [[WebUI and FTP]].
-- Optionally install the OS to the internal M.2: [[M.2 Install]].
-- For USB-less boot (OS on internal M.2): continue to [[USB-less boot]].
+Ubuntu 26.04 ships with the non-free firmware in its repositories by default (restricted component enabled). If not, add it:
+
+```bash
+# Check that 'restricted' is enabled in Software & Updates → Ubuntu Software
+# Or manually:
+sudo sed -i 's/^Types: deb$/Types: deb\n  Types: deb\n  URIs: http:\/\/archive.ubuntu.com\/ubuntu\/\n  Suites: noble noble-updates noble-backports\n  Components: main restricted universe multiverse/' /etc/apt/sources.list.d/ubuntu.sources 2>/dev/null || true
+sudo apt install firmware-linux-nonfree firmware-brcm80211
+```
+
+After installing, the WiFi and Bluetooth will work on the next boot.
+
+## VRAM tuning
+
+To change VRAM reservation:
+
+```bash
+# On the USB stick's boot partition (vfat/exFAT):
+echo "1536" | sudo tee /media/ubuntu/vram.txt
+```
+
+Or set it in the WebUI before sending the payload — pass `0` for auto-detect.
+
+## Known issues
+
+- **First login**: The GNOME initial-setup wizard may take several minutes. Be patient.
+- **Wayland vs X11**: Ubuntu defaults to Wayland. If you hit graphics glitches, switch to X11 at the login screen (gear icon → "Ubuntu on Xorg").
+- **snapd slow startup**: Disabling snapd can speed up boot: `sudo systemctl disable --now snapd.service`. You can still install Flatpak as an alternative.
+- **Performance**: Run `stress-ng --cpu $(nproc)` to verify all 16 threads are active.

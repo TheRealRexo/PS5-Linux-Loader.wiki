@@ -19,7 +19,9 @@ This fork is based on the 13.60 Fix (#46) merge and re-adds the multi-firmware 1
 
 Support for 1.xx / 2.xx may come later. You cannot downgrade firmware.
 
-### 13.xx status
+## Firmware detail
+
+All firmwares supported by the payload are listed in the table above. Below is the status of each **13.xx** firmware specifically — these are the only firmwares where this fork's exploit path, HV defeat, and all REXO features (M.2 install, USB-less boot, WebUI/FTP, in-payload downloads) are available.
 
 | Firmware | Status | Notes |
 |---|---|---|

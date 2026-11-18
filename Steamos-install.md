@@ -1,35 +1,89 @@
-# SteamOS Install
+# SteamOS — Post-Boot Setup
 
-## 1. Configure the PS5
+Boot into SteamOS via [[Installation]] first, then follow these distro-specific tips.
 
-- `Settings` → `System` → `Power Saving` → `Features Available in Rest Mode` → **Supply Power to USB Ports = Always**
-- `Settings` → `HDMI` → **Enable HDMI Device Link = off**
-- Recommended: disable automatic updates and automatic error reporting.
+## Boot options (WebUI)
 
-## 2. Get the SteamOS OS image
+When you send the payload from the WebUI, configure:
 
-The payload's "Download here" button fetches the SteamOS image (**2 parts**: `ps5-steamos-os.img.xz` + `ps5-steamos-os.img.xz.part2`), concatenates them, and decompresses XZ in-payload to produce the raw `.img` bootable image.
+- **Install target** — `usb` for USB boot (default), or `m2` if you've already installed to M.2 via [[M.2 Install]]
+- **Install size** — set to `0` to use the image's natural size; otherwise specify GiB
+- **VRAM** — set to `0` for auto-detection from the image; override if needed
 
-Alternatively, download the parts from the release assets, or let the payload fetch it from `images.json`.
+See [[WebUI-and-FTP]] for details.
 
-## 3. Plug the USB into the PS5
+## First-boot notes
 
-Supported boot ports: front bottom **Type-C** and rear **Type-A**. The front top Type-A is USB 2.0 (slower).
+SteamOS is Valve's custom Arch-based distribution, tuned for gaming. The root partition label is `SteamOS` — the initrd derives `root=LABEL=SteamOS` automatically.
 
-## 4. Send the payload
+On first boot, SteamOS runs its initial configuration wizard. Follow the prompts to set up your account, network, and preferences.
 
-Run your **13.00 / 13.20 / 13.40 / 13.42 / 13.60** kernel exploit to reach a payload loader, then:
+## Hardware
+
+| Component | Driver | Notes |
+|-----------|--------|-------|
+| GPU (Phat/Slim) | `amdgpu` | RDNA 2, VRS supported |
+| GPU (Pro) | `amdgpu` | RDNA 3, latest kernel recommended |
+| WiFi / BT | Firmware included in image | Usually works out of the box |
+| NVMe (M.2) | `nvme` | Kernel driver; shifted-GPT handled by `ps5-osinstall` |
+| Ethernet | `sge` (custom) | Works out of the box |
+| USB | xhci/hcd | Full support |
+
+## Gaming features
+
+SteamOS provides a console-like gaming experience:
 
 ```bash
-socat -t 99999999 - TCP:$PS5IP:9021 < ps5-linux-loader.elf
+# Steam starts automatically in Big Picture Mode
+# Use a controller to navigate
+# Add non-Steam games via Steam → Library → Add a Game → Add a Non-Steam Game
 ```
 
-If successful the console enters **rest mode**. Wait for the orange LED to stop blinking and stay static, then press power to boot Linux. On success the **LED turns white**.
+### Performance modes
 
-If it boots back into the PS5 OS you pressed the button too early or rest-mode features are not enabled. If it freezes instead of entering rest mode, disable any incompatible HEN/kstuff.
+SteamOS includes built-in performance profiles accessible from the Quick Access menu:
 
-## Next
+- **Battery saver** (lower clock, quieter)
+- **Balanced** (default)
+- **Performance** (maximum clocks)
 
-- Optionally set up a WebUI-driven flow: [[WebUI and FTP]].
-- Optionally install the OS to the internal M.2: [[M.2 Install]].
-- For USB-less boot (OS on internal M.2): continue to [[USB-less boot]].
+Switch between them depending on whether you're using AC power or want quieter operation.
+
+### Proton and compatibility
+
+SteamOS uses Proton Experimental by default for best compatibility. You can also pin specific Proton versions per-game:
+
+```
+Steam → Settings → Compatibility → Force the use of a specific Proton version
+```
+
+Check [ProtonDB](https://www.protondb.com) for community-reported compatibility scores.
+
+## Developer access
+
+SteamOS locks down many system services by default. To enable developer mode:
+
+```
+Quick Access Menu → Settings → System → Developer → Enable Developer Mode
+```
+
+This unlocks SSH access and gives you `sudo` privileges. Note: enabling developer mode may trigger Steam's offline-mode checks and affect cloud sync.
+
+## VRAM tuning
+
+To change VRAM reservation:
+
+```bash
+# On the USB stick's boot partition (vfat/exFAT):
+echo "1536" | sudo tee /mnt/boot/vram.txt
+```
+
+Or set it in the WebUI before sending the payload — pass `0` for auto-detect.
+
+## Known issues
+
+- **Multi-part image**: SteamOS ships as 2 parts (`ps5-steamos-os.img.xz` + `.part2`). Download both before starting.
+- **Updates**: SteamOS updates are managed by Valve's overlay. Avoid manual `pacman` updates — they can break the image.
+- **Homebrew apps**: SteamOS is designed as a gaming appliance. Installing non-Gaming-mode apps requires developer mode and careful package management.
+- **Sleep/wake**: Going to rest mode preserves the game state; wake normally via power button. The exploit must be re-run each time you cold-start.
+- **Performance**: Run `stress-ng --cpu $(nproc)` to verify all 16 threads are active.

@@ -1,35 +1,71 @@
-# Bazzite Install
+# Bazzite — Post-Boot Setup
 
-## 1. Configure the PS5
+Boot into Bazzite via [[Installation]] first, then follow these distro-specific tips.
 
-- `Settings` → `System` → `Power Saving` → `Features Available in Rest Mode` → **Supply Power to USB Ports = Always**
-- `Settings` → `HDMI` → **Enable HDMI Device Link = off**
-- Recommended: disable automatic updates and automatic error reporting.
+## Boot options (WebUI)
 
-## 2. Get the Bazzite OS image
+When you send the payload from the WebUI, configure:
 
-The payload's "Download here" button fetches the Bazzite image (**2 parts**: `ps5-bazzite-os.img.xz` + `ps5-bazzite-os.img.xz.part2`), concatenates them, and decompresses XZ in-payload to produce the raw `.img` bootable image.
+- **Install target** — `usb` for USB boot (default), or `m2` if you've already installed to M.2 via [[M.2 Install]]
+- **Install size** — set to `0` to use the image's natural size; otherwise specify GiB
+- **VRAM** — set to `0` for auto-detection from the image; override if needed
 
-Alternatively, download the parts from the release assets, or let the payload fetch it from `images.json`.
+See [[WebUI-and-FTP]] for details.
 
-## 3. Plug the USB into the PS5
+## First-boot notes
 
-Supported boot ports: front bottom **Type-C** and rear **Type-A**. The front top Type-A is USB 2.0 (slower).
+Bazzite is a gaming-focused derivative of Fedora that ships with Gamescope Session, Steam, and kernel tweaks pre-configured. The root partition label is `bazzite` — the initrd derives `root=LABEL=bazzite` automatically.
 
-## 4. Send the payload
+The first boot will run the Bazzite initial setup wizard. Follow the prompts for language, network, and user account.
 
-Run your **13.00 / 13.20 / 13.40 / 13.42 / 13.60** kernel exploit to reach a payload loader, then:
+## Hardware
+
+| Component | Driver | Notes |
+|-----------|--------|-------|
+| GPU (Phat/Slim) | `amdgpu` | RDNA 2, VRS supported |
+| GPU (Pro) | `amdgpu` | RDNA 3, latest kernel recommended |
+| WiFi / BT | Firmware included in image | Usually works out of the box |
+| NVMe (M.2) | `nvme` | Kernel driver; shifted-GPT handled by `ps5-osinstall` |
+| Ethernet | `sge` (custom) | Works out of the box |
+| USB | xhci/hcd | Full support |
+
+## Steam and Gaming
+
+Bazzite launches directly into Steam Big Picture Mode on boot. To get the most out of it:
 
 ```bash
-socat -t 99999999 - TCP:$PS5IP:9021 < ps5-linux-loader.elf
+# Check GPU is recognised
+glxinfo | grep "OpenGL renderer"
+
+# Verify ProtonGE is available (pre-installed on Bazzite)
+ls ~/.steam/root/compatibilitytools.d/
+
+# Test with a known-good game in Desktop Mode
+# Switch from Big Picture to Desktop Mode via the Steam menu
 ```
 
-If successful the console enters **rest mode**. Wait for the orange LED to stop blinking and stay static, then press power to boot Linux. On success the **LED turns white**.
+### Game compatibility
 
-If it boots back into the PS5 OS you pressed the button too early or rest-mode features are not enabled. If it freezes instead of entering rest mode, disable any incompatible HEN/kstuff.
+Bazzite uses the [Steam Compatibility Tool](https://store.steampowered.com/analysis/) rankings. Games marked "Verified" or "Playable" should work well. Use the ProtonDB wiki for community reports.
 
-## Next
+### Proton versions
 
-- Optionally set up a WebUI-driven flow: [[WebUI and FTP]].
-- Optionally install the OS to the internal M.2: [[M.2 Install]].
-- For USB-less boot (OS on internal M.2): continue to [[USB-less boot]].
+Bazzite ships Proton-GE by default for wider controller/support coverage. You can switch versions in Steam → Settings → Compatibility → force specific Proton version per-game.
+
+## VRAM tuning
+
+To change VRAM reservation:
+
+```bash
+# On the USB stick's boot partition (vfat/exFAT):
+echo "1536" | sudo tee /boot/vram.txt
+```
+
+Or set it in the WebUI before sending the payload — pass `0` for auto-detect.
+
+## Known issues
+
+- **Gamescope Session**: Bazzite replaces GNOME with Gamescope Session. This is intentional — don't reinstall GNOME unless you want a desktop session alongside games.
+- **First launch time**: The initial Steam library scan can take several minutes on large libraries. Be patient.
+- **Sleep/wake**: Going to rest mode preserves the game state; wake normally via power button. The exploit must be re-run each time you cold-start.
+- **Performance**: Run `stress-ng --cpu $(nproc)` to verify all 16 threads are active.

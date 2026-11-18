@@ -1,35 +1,77 @@
-# CachyOS Install
+# CachyOS — Post-Boot Setup
 
-## 1. Configure the PS5
+Boot into CachyOS via [[Installation]] first, then follow these distro-specific tips.
 
-- `Settings` → `System` → `Power Saving` → `Features Available in Rest Mode` → **Supply Power to USB Ports = Always**
-- `Settings` → `HDMI` → **Enable HDMI Device Link = off**
-- Recommended: disable automatic updates and automatic error reporting.
+## Boot options (WebUI)
 
-## 2. Get the CachyOS OS image
+When you send the payload from the WebUI, configure:
 
-The payload's "Download here" button fetches the CachyOS image (parts if >2 GB), concatenates them, and decompresses XZ in-payload to produce the raw `.img` bootable image.
+- **Install target** — `usb` for USB boot (default), or `m2` if you've already installed to M.2 via [[M.2 Install]]
+- **Install size** — set to `0` to use the image's natural size; otherwise specify GiB
+- **VRAM** — set to `0` for auto-detection from the image; override if needed
 
-Alternatively, download `ps5-cachyos-os.img.xz` from the release assets, or let the payload fetch it from `images.json`.
+See [[WebUI-and-FTP]] for details.
 
-## 3. Plug the USB into the PS5
+## First-boot notes
 
-Supported boot ports: front bottom **Type-C** and rear **Type-A**. The front top Type-A is USB 2.0 (slower).
+CachyOS ships with the Bore scheduler and preemptible kernel pre-configured. The root partition label is `cachyos` — the initrd derives `root=LABEL=cachyos` automatically.
 
-## 4. Send the payload
-
-Run your **13.00 / 13.20 / 13.40 / 13.42 / 13.60** kernel exploit to reach a payload loader, then:
+## Useful packages
 
 ```bash
-socat -t 99999999 - TCP:$PS5IP:9021 < ps5-linux-loader.elf
+sudo pacman -Syu                              # update everything (pacman handles mirrors)
+sudo pacman -S neovim htop git curl           # essentials
+sudo pacman -S btrfs-progs e2fsprogs          # filesystem tools
+sudo pacman -S linux-cachyos-headers          # DKMS headers if needed
 ```
 
-If successful the console enters **rest mode**. Wait for the orange LED to stop blinking and stay static, then press power to boot Linux. On success the **LED turns white**.
+## Hardware
 
-If it boots back into the PS5 OS you pressed the button too early or rest-mode features are not enabled. If it freezes instead of entering rest mode, disable any incompatible HEN/kstuff.
+| Component | Driver | Notes |
+|-----------|--------|-------|
+| GPU (Phat/Slim) | `amdgpu` | RDNA 2, VRS supported, Zen 3 scheduler tuned |
+| GPU (Pro) | `amdgpu` | RDNA 3 |
+| WiFi / BT | Firmware loaded from `linux-firmware` | See below |
+| NVMe (M.2) | `nvme` | Kernel driver; shifted-GPT handled by `ps5-osinstall` |
+| Ethernet | `sge` (custom) | Works out of the box |
+| USB | xhci/hcd | Full support |
 
-## Next
+### WiFi / Bluetooth firmware
 
-- Optionally set up a WebUI-driven flow: [[WebUI and FTP]].
-- Optionally install the OS to the internal M.2: [[M.2 Install]].
-- For USB-less boot (OS on internal M.2): continue to [[USB-less boot]].
+```bash
+sudo pacman -Syu linux-firmware   # may need fresh version for your chip
+# If missing specific blobs, download from: https://git.kernel.org/pub/scm/linux/kernel/git/firmware/linux-firmware.git/
+```
+
+## VRAM tuning
+
+To change VRAM reservation:
+
+```bash
+# On the USB stick's boot partition (vfat/exFAT):
+echo "1536" | sudo tee /mnt/boot/vram.txt
+```
+
+Or set it in the WebUI before sending the payload — pass `0` for auto-detect.
+
+## CachyOS-specific optimisations
+
+CachyOS ships with a tuned kernel and scheduler. To get the most out of it:
+
+```bash
+# Enable the BORE scheduler (preconfigured in kernel but verify active)
+cat /sys/kernel/debug/sched/features | grep -i bore
+
+# Switch to the cachyos governor for CPU frequency scaling
+sudo sysctl kernel.sched_cfs_scale=20
+
+# Verify all 16 threads are visible
+nproc
+lscpu | grep -i "cpu(s)"
+```
+
+## Known issues
+
+- **PipeWire vs PulseAudio**: CachyOS defaults to PipeWire. If audio has issues, check with `pactl info`.
+- **Steam Proton**: For gaming, enable Steam Play in Steam settings. CachyOS packaging typically works well with Proton-GE.
+- **Performance**: Run `stress-ng --cpu $(nproc)` to verify all 16 threads are active.

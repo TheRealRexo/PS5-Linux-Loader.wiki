@@ -11,3 +11,12 @@
 - [[FAQ]]
 - [[Releases]]
 - [Credits](Credits)
+
+- [[Debian-install]]
+- [[Ubuntu2604-install]]
+- [[Arch-install]]
+- [[CachyOS-install]]
+- [[Proxmox-install]]
+- [[Bazzite-install]]
+- [[Bazzite-deck-install]]
+- [[Steamos-install]]

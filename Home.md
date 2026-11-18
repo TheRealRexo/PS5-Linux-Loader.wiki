@@ -6,7 +6,7 @@ The payload downloads the OS image directly from the GitHub release (in-payload 
 
 A **firmware-13.xx** fork of the official [ps5-linux/ps5-linux-loader](https://github.com/ps5-linux/ps5-linux-loader) that boots Linux on **rest-mode resume** by defeating the PS5 hypervisor.
 
-This fork is based on the 13.60 Fix (#46) merge and re-adds the multi-firmware 13.xx path, so it supports **13.00, 13.20 and 13.60**. On top of the upstream payload it adds a built-in **WebUI + anonymous FTP server** for managing Linux images, and a set of **M.2 install tools** that store the OS as a single `.img` file on the internal SSD.
+This fork is based on the 13.60 Fix (#46) merge and re-adds the multi-firmware 13.xx path, so it supports **13.00, 13.20, 13.40, 13.42 and 13.60**. On top of the upstream payload it adds a built-in **WebUI + anonymous FTP server** for managing Linux images, and a set of **M.2 install tools** that store the OS as a single `.img` file on the internal SSD.
 
 **Credit / provenance.** The exploit, HV and Linux-boot logic is the upstream work of the ps5-linux authors (see Credits). This fork packages it, restores the 13.xx firmware path, and layers the WebUI/FTP/M.2 tooling on top.
 
@@ -15,18 +15,20 @@ This fork is based on the 13.60 Fix (#46) merge and re-adds the multi-firmware 1
 | Firmware | Status | Notes |
 |---|---|---|
 | 13.60 | ✅ Tested | Developed and verified on hardware (PS5 Phat & Slim). |
+| 13.42 | ⚠️ Untested | Offsets + 13xx shellcode restored from upstream. |
+| 13.40 | ⚠️ Untested | Offsets + 13xx shellcode restored from upstream. |
 | 13.20 | ⚠️ Untested | Offsets + 13xx shellcode restored from upstream. |
 | 13.00 | ⚠️ Untested | Offsets + 13xx shellcode restored from upstream. |
 
-Any other firmware is refused by the payload.
+Any other firmware is refused by the payload for the 13.xx exploit path. Older firmwares (4.xx–11.xx) may boot Linux through separate upstream exploit paths but do not support this fork's features (M.2, WebUI, in-payload downloads).
 
 ## What's new in this fork
 
-- Multi-firmware 13.xx support (13.00 / 13.20 / 13.60).
-- Built-in WebUI on port 8080 (no auto-boot) + anonymous FTP on port 21.
+- Multi-firmware 13.xx support (13.00 / 13.20 / 13.40 / 13.42 / 13.60).
+- Built-in WebUI on port 8080 (**no auto-boot** — click Boot Linux when ready) + anonymous FTP on port 21.
 - OS-image picker, boot/install target selector, install-size field, VRAM setting.
 - File manager (list / upload / delete) including `/mnt/ext1` for USB-free setups.
-- In-payload Download here button fetching official images from the GitHub release (multi-part aware).
+- In-payload Download here button fetching official images from the GitHub release (multi-part aware, direct tagged-release URLs).
 - Hardware / driver support table.
 - M.2 install tools: `m2_init`, `ps5-osinstall`, `ps5-osexec`.
 - Loop-mounted `.img` boot via patched initrd (BLKRRPART rescan).

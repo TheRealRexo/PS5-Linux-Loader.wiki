@@ -18,7 +18,7 @@
 
 ## Payload "firmware" errors
 
-- **"Unsupported firmware"** — the console is not on 13.00/13.20/13.60.
+- **"Unsupported firmware"** — the console is not on 13.00, 13.20, 13.40, 13.42, or 13.60.
 - **"13.60 offsets incomplete" / signature check failed** — the running firmware does not match the selected offset table (e.g. a modified/hybrid firmware).
 
 ## M.2 issues

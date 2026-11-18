@@ -18,7 +18,7 @@ Supported boot ports: front bottom **Type-C** and rear **Type-A**. The front top
 
 ## 4. Send the payload
 
-Run your **13.00 / 13.20 / 13.60** kernel exploit to reach a payload loader, then:
+Run your **13.00 / 13.20 / 13.40 / 13.42 / 13.60** kernel exploit to reach a payload loader, then:
 
 ```bash
 socat -t 99999999 - TCP:$PS5IP:9021 < ps5-linux-loader.elf

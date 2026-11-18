@@ -2,7 +2,7 @@
 
 ## USB-less boot
 
-The payload downloads the OS image directly from the R2 mirror (in-payload "Download here"), derives `cmdline.txt` (root label) and `vram.txt` from the selected `.img`, and the patched initrd loop-mounts the `.img` from the M.2. No USB stick is required: the PS5 kernel ships the NVMe driver and shifted-GPT support, and `ps5-osinstall` (baked into every wrapped image) handles installation.
+The payload downloads the OS image directly from the GitHub release (in-payload "Download here", or the `images.json` URLs), derives `cmdline.txt` (root label) and `vram.txt` from the selected `.img`, and the patched initrd loop-mounts the `.img` from the M.2. No USB stick is required: the PS5 kernel ships the NVMe driver and shifted-GPT support, and `ps5-osinstall` (baked into every wrapped image) handles installation.
 
 A **firmware-13.xx** fork of the official [ps5-linux/ps5-linux-loader](https://github.com/ps5-linux/ps5-linux-loader) that boots Linux on **rest-mode resume** by defeating the PS5 hypervisor.
 
@@ -26,7 +26,7 @@ Any other firmware is refused by the payload.
 - Built-in WebUI on port 8080 (no auto-boot) + anonymous FTP on port 21.
 - OS-image picker, boot/install target selector, install-size field, VRAM setting.
 - File manager (list / upload / delete) including `/mnt/ext1` for USB-free setups.
-- In-payload Download here button fetching official images from the R2 mirror.
+- In-payload Download here button fetching official images from the GitHub release (multi-part aware).
 - Hardware / driver support table.
 - M.2 install tools: `m2_init`, `ps5-osinstall`, `ps5-osexec`.
 - Loop-mounted `.img` boot via patched initrd (BLKRRPART rescan).
@@ -38,6 +38,8 @@ See [Installation](Installation) and [M.2-Install](M.2-Install) wiki pages.
 ## Releases
 
 Each tagged release ships `ps5-linux-loader.elf`, the M.2 tools, wrapped OS images (`ps5-<distro>-os.img.xz`), boot tarballs (`ps5-<distro>-boot.tar.gz`), and `images.json` (latest `.img` download URLs).
+
+Images >2 GB are split into ≤2 GB parts (see the [Releases](Releases) page).
 
 ## Credits
 

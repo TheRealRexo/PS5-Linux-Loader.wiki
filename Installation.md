@@ -6,16 +6,19 @@
 - `Settings` → `HDMI` → **Enable HDMI Device Link = off**
 - Recommended: disable automatic updates and automatic error reporting.
 
-## 2. Get and flash a Linux image
+## 2. Get and flash a Linux image (optional, skip for USB-less boot)
 
-Download a pre-built image from [ps5-linux-image](https://github.com/ps5-linux/ps5-linux-image/releases/tag/latest) and unpack the `.xz`, then flash it to a USB drive (minimum 64 GB, external SSD recommended):
+Download a pre-built `.img` from the [latest release](https://github.com/TheRealRexo/PS5-Linux-Loader/releases/latest) or let the payload fetch it automatically:
+
+- The payload's "Download here" button (WebUI) fetches all parts, concatenates them, and decompresses XZ in-payload to produce the raw `.img` bootable image.
+- Or download `ps5-<distro>-os.img.xz` (or its parts `.part2`, `.part3`, etc.) from the release assets, store them in `/tmp/ps5_parts/`, and the payload will decompress in-payload.
+- **You only ever need the `.img`** — the payload handles part detection, concatenation, and XZ decompression automatically.
 
 ```bash
-# find the device with lsblk / diskutil list
-sudo dd if=ps5-ubuntu2604.img of=/dev/sdX bs=4M status=progress conv=fsync
+# If manually downloading parts from the release:
+# Parts are: ps5-<distro>-os.img.xz (part 1), .part2, .part3, etc.
+# Store them in /tmp/ps5_parts/ and the payload will do the rest.
 ```
-
-The payload reads `bzImage`, `initrd.img` and `cmdline.txt` from the **USB root**, so keep those on the USB even if you store the OS image on the internal M.2 (see [[M.2 Install]]).
 
 ## 3. Plug the USB into the PS5
 
@@ -37,3 +40,4 @@ If it boots back into the PS5 OS you pressed the button too early or rest-mode f
 
 - Optionally set up a WebUI-driven flow: [[WebUI and FTP]].
 - Optionally install the OS to the internal M.2: [[M.2 Install]].
+- For USB-less boot (OS on internal M.2, boot files from payload search paths): continue to [[USB-less boot]].

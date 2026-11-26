@@ -2,7 +2,7 @@
 
 ## USB-less boot
 
-The OS image is transferred to the PS5 by the user — via the WebUI upload, anonymous FTP (port 21), or a USB stick — there is no in-payload download anymore. The payload looks for the boot files (`bzImage`, `initrd.img`, `cmdline.txt`, `vram.txt`) in every folder under `/mnt/` (USB slots, `/mnt/usbN/PS5/Linux/`, an M.2 SSD at `/mnt/ext1/`, …) and in `/data/` (PS5 internal storage), searches subfolders recursively, derives `cmdline.txt` (root label) and `vram.txt` from the selected `.img`, and the patched initrd loop-mounts the `.img` from the M.2. No USB stick is required: the PS5 kernel ships the NVMe driver and shifted-GPT support, and `ps5-osinstall` (baked into every wrapped image) handles installation.
+The payload downloads the OS image directly from the GitHub release (in-payload "Download here", or the `images.json` URLs), derives `cmdline.txt` (root label) and `vram.txt` from the selected `.img`, and the patched initrd loop-mounts the `.img` from the M.2. No USB stick is required: the PS5 kernel ships the NVMe driver and shifted-GPT support, and `ps5-osinstall` (baked into every wrapped image) handles installation.
 
 A **firmware-13.xx** fork of the official [ps5-linux/ps5-linux-loader](https://github.com/ps5-linux/ps5-linux-loader) that boots Linux on **rest-mode resume** by defeating the PS5 hypervisor.
 
@@ -21,7 +21,7 @@ Support for 1.xx / 2.xx may come later. You cannot downgrade firmware.
 
 ## Firmware detail
 
-All firmwares supported by the payload are listed in the table above. Below is the status of each **13.xx** firmware specifically — these are the only firmwares where this fork's exploit path, HV defeat, and all REXO features (M.2 install, USB-less boot, WebUI/FTP) are available.
+All firmwares supported by the payload are listed in the table above. Below is the status of each **13.xx** firmware specifically — these are the only firmwares where this fork's exploit path, HV defeat, and all REXO features (M.2 install, USB-less boot, WebUI/FTP, in-payload downloads) are available.
 
 | Firmware | Status | Notes |
 |---|---|---|
@@ -33,7 +33,7 @@ All firmwares supported by the payload are listed in the table above. Below is t
 
 Any other firmware is refused by the payload for the 13.xx exploit path.
 
-**Only 13.xx firmwares support this fork's features:** M.2 install tools, USB-less boot, and the WebUI/FTP server. Older firmwares (3.00–7.61, 11.60, 12.xx) can still boot Linux through separate upstream exploit paths, but without these features.
+**Only 13.xx firmwares support this fork's features:** M.2 install tools, USB-less boot, in-payload "Download here", and the WebUI/FTP server. Older firmwares (3.00–7.61, 11.60, 12.xx) can still boot Linux through separate upstream exploit paths, but without these features.
 
 ## What's new in this fork
 
@@ -41,6 +41,7 @@ Any other firmware is refused by the payload for the 13.xx exploit path.
 - Built-in WebUI on port 8080 (**no auto-boot** — click Boot Linux when ready) + anonymous FTP on port 21.
 - OS-image picker, boot/install target selector, install-size field, VRAM setting.
 - File manager (list / upload / delete) including `/mnt/ext1` for USB-free setups.
+- In-payload Download here button fetching official images from the GitHub release (multi-part aware, direct tagged-release URLs).
 - Hardware / driver support table.
 - M.2 install tools: `m2_init`, `ps5-osinstall`, `ps5-osexec`.
 - Loop-mounted `.img` boot via patched initrd (BLKRRPART rescan).
@@ -51,9 +52,9 @@ See [Installation](Installation) and [M.2-Install](M.2-Install) wiki pages.
 
 ## Releases
 
-Each tagged release ships `ps5-linux-loader.elf`, the M.2 tools, wrapped OS images (`ps5-<distro>-os.img.xz`), boot tarballs (`ps5-<distro>-boot.tar.gz`).
+Each tagged release ships `ps5-linux-loader.elf`, the M.2 tools, wrapped OS images (`ps5-<distro>-os.img.xz`), boot tarballs (`ps5-<distro>-boot.tar.gz`), and `images.json` (latest `.img` download URLs).
 
-Boot files for USB-free setups (bzImage, initrd.img, cmdline.txt, vram.txt) come from the boot tarballs; the user transfers the `.img` themselves via FTP / WebUI / USB.
+Images >2 GB are split into ≤2 GB parts (see the [Releases](Releases) page).
 
 ## Credits
 

@@ -10,7 +10,7 @@ This page walks you through sending the payload and booting Linux for the first 
 
 ## 2. Get the OS image
 
-Download a pre-built `.img` from the [latest release](https://github.com/TheRealRexo/PS5-Linux-Loader/releases/latest) (or build one yourself with the M.2 tools), then transfer the raw `.img` to the PS5 (FTP / WebUI upload / USB stick). You only need the raw `.img` file.
+Download a pre-built `.img` from the [latest release](https://github.com/TheRealRexo/PS5-Linux-Loader/releases/latest). You only ever need the raw `.img` file — the payload handles part concatenation and XZ decompression automatically.
 
 **Image sizes:**
 
@@ -26,13 +26,13 @@ Download a pre-built `.img` from the [latest release](https://github.com/TheReal
 | SteamOS | `ps5-steamos-os.img.xz` | 2 | 2 GB + 615 MB xz |
 | Ubuntu 26.04 | `ps5-ubuntu2604-os.img.xz` | 1 | ~2 GB xz |
 
-**Multi-part images**: large images are shipped as ≤2 GB parts (`filename`, `filename.part2`, `filename.part3`). If an image is split, download all parts and reassemble the raw `.img` before transferring it.
+**Multi-part images**: large images are shipped as ≤2 GB parts (`filename`, `filename.part2`, `filename.part3`). Download all parts before proceeding.
 
 ## 3. Put the image on a USB stick
 
 Format a USB stick as exFAT or FAT32 (minimum 16 GB recommended; up to whatever your image needs plus extra). Copy the `.img` (and its `.part*` files) to the root of the stick.
 
-> ⚠️ **File size limit:** If any single part is exactly 2 GB, keep it as one file. Split images are reassembled by you into the raw `.img` before transferring; no renaming is needed if you follow the naming pattern.
+> ⚠️ **File size limit:** If any single part is exactly 2 GB, keep it as one file. The payload reads each part individually from `/tmp/ps5_parts/`. No renaming is needed — the payload recognises the split pattern automatically.
 
 Supported boot ports: front bottom **Type-C** and rear **Type-A**. The front top Type-A is USB 2.0 (slower).
 

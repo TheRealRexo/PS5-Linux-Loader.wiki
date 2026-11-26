@@ -22,6 +22,7 @@ Support for older firmwares (4.00–7.61, 11.60) exists in the source tree via s
 
 - **M.2 install tools** (`m2_init`, `ps5-osinstall`, `ps5-osexec`) — requires rest-mode resume on 13.xx.
 - **USB-less boot** — NVMe loop-mount boot depends on the 13.xx HV defeat path.
+- **In-payload "Download here"** — uses SCE HTTP2 over the PS5 network; depends on the 13.xx boot flow.
 - **WebUI** (port 8080) and **anonymous FTP** (port 21) — built into the 13.xx payload.
 
 Older firmwares can still boot Linux via upstream methods (USB-only, no WebUI, no M.2 tooling).

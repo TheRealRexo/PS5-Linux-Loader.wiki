@@ -1,6 +1,6 @@
 # Releases
 
-Each tagged release ships `ps5-linux-loader.elf`, the M.2 tools, wrapped OS images (`ps5-<distro>-os.img.xz`), boot tarballs (`ps5-<distro>-boot.tar.gz`), and `images.json` (latest `.img` download URLs).
+Each tagged release ships `ps5-multiboot.elf`, the M.2 tools, wrapped OS images (`ps5-<distro>-os.img.xz`), boot tarballs (`ps5-<distro>-boot.tar.gz`), and `images.json` (latest `.img` download URLs).
 
 ## Multi-part images
 

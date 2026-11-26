@@ -10,7 +10,7 @@ This page walks you through sending the payload and booting Linux for the first 
 
 ## 2. Get the OS image
 
-Download a pre-built `.img` from the [latest release](https://github.com/TheRealRexo/PS5-Linux-Loader/releases/latest). You only ever need the raw `.img` file — the payload handles part concatenation and XZ decompression automatically.
+Download a pre-built `.img` from the [latest release](https://github.com/TheRealRexo/PS5-MultiBoot/releases/latest). You only ever need the raw `.img` file — the payload handles part concatenation and XZ decompression automatically.
 
 **Image sizes:**
 
@@ -41,7 +41,7 @@ Supported boot ports: front bottom **Type-C** and rear **Type-A**. The front top
 Run your **13.00 / 13.20 / 13.40 / 13.42 / 13.60** kernel exploit to reach a payload loader, then:
 
 ```bash
-socat -t 99999999 - TCP:$PS5IP:9021 < ps5-linux-loader.elf
+socat -t 99999999 - TCP:$PS5IP:9021 < ps5-multiboot.elf
 ```
 
 If successful the console enters **rest mode**. Wait for the orange LED to stop blinking and stay static, then press power to boot Linux. On success the **LED turns white**.

@@ -16,7 +16,7 @@ Any other firmware is refused by the payload.
 
 ## Which firmwares work with this fork?
 
-This fork's **payload** (`ps5-linux-loader.elf`) accepts firmwares **13.00, 13.20, 13.40, 13.42, and 13.60** for the main exploit path (rest-mode resume). These are the only firmwares where the exploit, HV defeat, and Linux boot logic have been ported.
+This fork's **payload** (`ps5-multiboot.elf`) accepts firmwares **13.00, 13.20, 13.40, 13.42, and 13.60** for the main exploit path (rest-mode resume). These are the only firmwares where the exploit, HV defeat, and Linux boot logic have been ported.
 
 Support for older firmwares (4.00–7.61, 11.60) exists in the source tree via separate HV defeat modules (`hv_defeat_0304`, `hv_defeat_0506`, `hv_defeat_0607`, `hv_defeat_1160`), but those firmwares use different exploit paths and do not benefit from the REXO-specific features added in this fork:
 

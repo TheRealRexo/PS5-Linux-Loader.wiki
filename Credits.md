@@ -1,9 +1,9 @@
 # Credits
 
-Upstream [ps5-linux/ps5-linux-loader](https://github.com/ps5-linux/ps5-linux-loader) and its contributors:
+Upstream [ps5-linux/ps5-multiboot](https://github.com/ps5-linux/ps5-multiboot) and its contributors:
 
-- [theflow](https://github.com/TheOfficialFloW): ps5-linux-loader, ps5-linux-patches, ps5-linux-tools
-- [c0w](https://github.com/c0w-ar): ps5-linux-loader
+- [theflow](https://github.com/TheOfficialFloW): ps5-multiboot, ps5-linux-patches, ps5-linux-tools
+- [c0w](https://github.com/c0w-ar): ps5-multiboot
 - [resulknad](https://github.com/resulknad): ps5-linux-image
 - [rmuxnet](https://github.com/rmuxnet): ps5 ethernet driver
 - [Ouroboroshen](https://github.com/Ouroboroshen): 13.60 Fix (#46)

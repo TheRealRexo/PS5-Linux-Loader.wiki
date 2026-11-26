@@ -1,4 +1,4 @@
-**[PS5-Linux-Loader](https://github.com/TheRealRexo/PS5-Linux-Loader)**
+**[PS5-MultiBoot](https://github.com/TheRealRexo/PS5-MultiBoot)**
 
 - [[Home]]
 - [[USB-less boot]]

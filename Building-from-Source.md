@@ -7,13 +7,13 @@
 ## Build
 
 ```bash
-git clone https://github.com/TheRealRexo/PS5-Linux-Loader
-cd PS5-Linux-Loader
+git clone https://github.com/TheRealRexo/PS5-MultiBoot
+cd PS5-MultiBoot
 export PS5_PAYLOAD_SDK=/path/to/ps5-payload-sdk
 make
 ```
 
-The payload is written to `bin/ps5-linux-loader.elf`. A plain `make` is sufficient: the 13xx kernel shellcode is committed (`source/shellcode_kernel_13xx.c`), so there are no sub-builds.
+The payload is written to `bin/ps5-multiboot.elf`. A plain `make` is sufficient: the 13xx kernel shellcode is committed (`source/shellcode_kernel_13xx.c`), so there are no sub-builds.
 
 ## Regenerating the 13xx shellcode
 

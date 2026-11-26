@@ -25,9 +25,9 @@
 
 - **`nvme0n1p1` missing** — the hidden GPT was not written or the PS5 wiped it; re-run `m2_init`.
 - **Partition disappeared after re-running `m2_init`** — do not re-run `m2_init` on an existing partition; the installer skips it automatically. Re-scan with `blockdev --rereadpt` / `partprobe`.
-- **`.img` not found on boot** — the initramfs mounts ext4; make sure the data partition is ext4 and holds the `.img`. Boot files still come from the USB.
+- **`.img` not found on boot** — the initramfs mounts ext4; make sure the data partition is ext4 and holds the `.img`. Boot files come from the payload search paths (`/mnt/...` recursively, plus `/data/`); the USB is optional.
 
 ## WebUI / FTP
 
-- WebUI is on **port 8080**, FTP on **port 21** while the payload runs; the page auto-boots after ~2 minutes.
+- WebUI is on **port 8080**, FTP on **port 21** while the payload runs; the page waits for you to press **Boot Linux** (no auto-boot; ~5 min timeout then waits again).
 - If the WebUI shows no files, the USB is not mounted / not detected.

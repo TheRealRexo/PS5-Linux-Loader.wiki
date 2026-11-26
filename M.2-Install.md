@@ -71,6 +71,6 @@ Once the OS is on the internal storage, the only thing still needing a USB was t
 2. Upload them to `/mnt/ext1/` via the WebUI file manager or FTP (port 21).
 3. Upload your `.img` to `/mnt/ext1/` the same way (or run `ps5-osinstall`).
 
-The payload adds `/mnt/ext1` to its search paths and tries to mount the internal storage automatically at startup, so the console boots with no USB attached.
+The payload adds `/mnt/ext1` (and `/data/`) to its search paths and tries to mount the internal storage automatically at startup, so the console boots with no USB attached.
 
 See [[USB-less boot]] for details on the full USB-less workflow.

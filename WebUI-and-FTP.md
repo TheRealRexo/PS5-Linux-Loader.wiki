@@ -9,7 +9,7 @@ While the payload runs it starts two services on the PS5's network address:
 
 ## WebUI
 
-The page auto-boots with the detected defaults after about **2 minutes** if you do nothing. From it you can:
+The page waits for you to configure options and click **Boot Linux** (there is no auto-boot; it times out after ~5 minutes and waits again). From it you can:
 
 - see the auto-detected `bzImage`, `initrd.img`, `cmdline.txt` across the search paths;
 - choose the **OS image** and the **boot / install target**;
